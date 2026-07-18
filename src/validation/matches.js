@@ -1,14 +1,12 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const MATCH_STATUS = {
-  SCHEDULED: 'scheduled',
-  LIVE: 'live',
-  FINISHED: 'finished',
+  SCHEDULED: "scheduled",
+  LIVE: "live",
+  FINISHED: "finished",
 };
 
-const isoDateString = z.string().refine((value) => !Number.isNaN(Date.parse(value)), {
-  message: 'Must be a valid ISO date string',
-});
+const isoDateString = z.iso.datetime();
 
 // GET /matches?limit=10
 export const listMatchesQuerySchema = z.object({
@@ -23,9 +21,9 @@ export const matchIdParamSchema = z.object({
 // POST /matches
 export const createMatchSchema = z
   .object({
-    sport: z.string().min(1, 'sport must not be empty'),
-    homeTeam: z.string().min(1, 'homeTeam must not be empty'),
-    awayTeam: z.string().min(1, 'awayTeam must not be empty'),
+    sport: z.string().min(1, "sport must not be empty"),
+    homeTeam: z.string().min(1, "homeTeam must not be empty"),
+    awayTeam: z.string().min(1, "awayTeam must not be empty"),
     startTime: isoDateString,
     endTime: isoDateString,
     homeScore: z.coerce.number().int().nonnegative().optional(),
@@ -38,8 +36,8 @@ export const createMatchSchema = z
     if (endTime <= startTime) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'endTime must be chronologically after startTime',
-        path: ['endTime'],
+        message: "endTime must be chronologically after startTime",
+        path: ["endTime"],
       });
     }
   });
